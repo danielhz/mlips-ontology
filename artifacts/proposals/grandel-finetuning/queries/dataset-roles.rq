@@ -1,0 +1,13 @@
+PREFIX draft: <urn:mlips-proposal:finetuning:>
+PREFIX mlips: <https://w3id.org/mlips#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+# Return known roles with descriptions, including the unresolved replay set.
+# Missing memberships/counts are unknown; this is not a leakage/completeness test.
+SELECT DISTINCT ?model ?dataset ?role ?description WHERE {
+    ?run a mlips:MLIPRun ; mlips:produces ?model ; prov:qualifiedUsage ?usage .
+    ?usage prov:entity ?dataset ; prov:hadRole ?role .
+    OPTIONAL { ?dataset rdfs:comment ?description }
+}
+ORDER BY ?model ?role

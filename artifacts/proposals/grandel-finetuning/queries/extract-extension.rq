@@ -1,0 +1,27 @@
+PREFIX draft: <urn:mlips-proposal:finetuning:>
+PREFIX mlips: <https://w3id.org/mlips#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+# Draft additions to Q9 coverage; not a new global extraction-protocol release.
+# Combine with the existing Q1-Q11 CONSTRUCT union for the partial example.
+CONSTRUCT { ?s ?p ?o } WHERE {
+    ?run a mlips:MLIPRun .
+    {
+        BIND(?run AS ?s)
+        ?s ?p ?o .
+    } UNION {
+        ?run (draft:initializedFrom|draft:regularizationReferenceModel|mlips:produces|
+              draft:resumesRun|draft:resumedFromCheckpoint)/prov:hadMember* ?s .
+        ?s ?p ?o .
+    } UNION {
+        ?run prov:qualifiedUsage ?s .
+        ?s ?p ?o .
+    } UNION {
+        ?run prov:qualifiedUsage/prov:entity/prov:hadMember* ?s .
+        ?s ?p ?o .
+    } UNION {
+        ?run dcterms:source ?s .
+        ?s ?p ?o .
+    }
+}

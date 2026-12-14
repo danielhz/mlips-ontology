@@ -1,0 +1,14 @@
+PREFIX draft: <urn:mlips-proposal:finetuning:>
+PREFIX mlips: <https://w3id.org/mlips#>
+
+# Which initialization, regularization reference and continuation underlie a model?
+# MLIPRun is sufficient; no FineTuningRun assertion or entailment is required.
+# Unbound sources are unknown and must not be interpreted as training from scratch.
+SELECT ?run ?model ?initial ?regularizationReference ?previousRun ?resumeCheckpoint WHERE {
+    ?run a mlips:MLIPRun ; mlips:produces ?model .
+    OPTIONAL { ?run draft:initializedFrom ?initial }
+    OPTIONAL { ?run draft:regularizationReferenceModel ?regularizationReference }
+    OPTIONAL { ?run draft:resumesRun ?previousRun }
+    OPTIONAL { ?run draft:resumedFromCheckpoint ?resumeCheckpoint }
+}
+ORDER BY ?model

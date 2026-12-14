@@ -1,0 +1,99 @@
+@prefix ex: <urn:mlips-proposal:grandel2026:> .
+@prefix draft: <urn:mlips-proposal:finetuning:> .
+@prefix mlips: <https://w3id.org/mlips#> .
+@prefix entity: <https://w3id.org/mlips/entity/> .
+@prefix mls: <http://www.w3.org/ns/mls#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# A partial historical reconstruction from the primary study archive.
+# This is neither a fresh execution nor a replacement for papers/grandel2026.ttl.
+# Initialization and regularization links are source-backed reconstructions,
+# not observations from an archived execution log. See README and evidence.json.
+
+ex:foundation a mlips:TrainedModel ;
+    rdfs:label "MACE-MP-0b3 medium, referenced by the archived training code" ;
+    dcterms:identifier "mace-mp-0b3-medium.model" ;
+    dcterms:source ex:l2-template, ex:multihead-template ;
+    rdfs:comment "Historical source-model reference. No file hash or equivalence to a checkpoint downloaded today is asserted." .
+
+ex:material a mlips:MaterialSystem ;
+    dcterms:identifier "mp-1000" ;
+    rdfs:label "Materials Project mp-1000" .
+
+ex:material-training a mlips:TrainingDataset ;
+    rdfs:label "mp-1000, nominal ten large-supercell configurations plus isolated-atom references" ;
+    mlips:coversMaterial ex:material ;
+    mlips:numConfigurations 12 ;
+    dcterms:identifier "training_data/large_supercells/mp-1000/10.xyz" ;
+    dcterms:isPartOf <https://zenodo.org/api/records/22180297/files/training_data.tar/content> ;
+    rdfs:comment "The selected file has 12 frames: ten material configurations and two isolated-atom references. The filename's ten is not a total-frame count." .
+
+ex:validation a mls:Dataset, prov:Collection ;
+    rdfs:label "mp-1000 validation input" ;
+    dcterms:identifier "training_data/large_supercells/mp-1000/valid.xyz" ;
+    dcterms:isPartOf <https://zenodo.org/api/records/22180297/files/training_data.tar/content> .
+
+ex:l2-run a mlips:MLIPRun, draft:FineTuningRun ;
+    rdfs:label "Reconstructed L2-TSP fit for mp-1000, nominal ten large supercells" ;
+    draft:initializedFrom ex:foundation ;
+    draft:regularizationReferenceModel ex:foundation ;
+    mlips:appliesMethod entity:MACE ;
+    mlips:runsOn ex:material-training ;
+    mlips:produces ex:l2-model ;
+    prov:qualifiedUsage ex:l2-training-usage, ex:l2-validation-usage ;
+    dcterms:source ex:l2-template, <https://zenodo.org/api/records/22180297/files/readme.txt/content> ;
+    rdfs:comment "Run reconstructed from checkpoint layout and source code. The archived wrapper trains deltas around fixed source weights; its regularization reference is interpreted at that source-code level, not verified from an invocation log." .
+
+ex:l2-model a mlips:TrainedModel ;
+    rdfs:label "Archived L2-TSP checkpoint for mp-1000" ;
+    dcterms:identifier "models/l2_tsp_large_supercells_10.tar.gz!/10/mp-1000/equitrain_mp-1000.model" ;
+    dcterms:isPartOf <https://zenodo.org/api/records/22180297/files/models.tar/content> .
+
+ex:l2-training-usage a prov:Usage ; prov:entity ex:material-training ; prov:hadRole draft:TrainingDataRole .
+ex:l2-validation-usage a prov:Usage ; prov:entity ex:validation ; prov:hadRole draft:ValidationDataRole .
+
+ex:multihead-run a mlips:MLIPRun, draft:FineTuningRun ;
+    rdfs:label "Reconstructed multihead fit for mp-1000, nominal ten large supercells" ;
+    draft:initializedFrom ex:foundation ;
+    mlips:appliesMethod entity:MACE ;
+    mlips:runsOn ex:combined-training ;
+    mlips:produces ex:multihead-model ;
+    prov:qualifiedUsage ex:multihead-training-usage, ex:multihead-validation-usage, ex:multihead-replay-usage ;
+    dcterms:source ex:multihead-template, <https://zenodo.org/api/records/22180297/files/readme.txt/content> ;
+    rdfs:comment "Multihead/replay use is reconstructed from the archive and template. An exact historical replay selection and effective invocation parameters are unavailable." .
+
+ex:combined-training a mlips:TrainingDataset, prov:Collection ;
+    rdfs:label "Combined multihead input, with unresolved replay membership" ;
+    prov:hadMember ex:material-training, ex:replay-selection ;
+    rdfs:comment "A logical collection of dataset components, not an archived combined file or a complete configuration membership manifest. Its total configuration count is unknown." .
+
+ex:replay-selection a mls:Dataset, prov:Collection ;
+    rdfs:label "Unresolved historical replay selection" ;
+    dcterms:source ex:multihead-template ;
+    rdfs:comment "Metadata-only reference to the replay set inferred for this multihead activity. No replay member identities, file location, checksum, actual count or empty-collection assertion are supplied." .
+
+ex:multihead-model a mlips:TrainedModel ;
+    rdfs:label "Archived multihead checkpoint for mp-1000" ;
+    dcterms:identifier "models/multihead_large_supercells_10.tar.gz!/10/mp-1000/multihead_mp-1000.model" ;
+    dcterms:isPartOf <https://zenodo.org/api/records/22180297/files/models.tar/content> .
+
+ex:multihead-training-usage a prov:Usage ; prov:entity ex:combined-training ; prov:hadRole draft:TrainingDataRole .
+ex:multihead-validation-usage a prov:Usage ; prov:entity ex:validation ; prov:hadRole draft:ValidationDataRole .
+ex:multihead-replay-usage a prov:Usage ; prov:entity ex:replay-selection ; prov:hadRole draft:ReplayDataRole .
+
+# Configuration evidence is on plans, not HyperparameterSetting instances.
+# No isSettingOf edge asserting an observed historical invocation is added.
+ex:l2-template a prov:Plan ;
+    dcterms:identifier "models/finetuning_scripts/l2_tsp_fine_tuning.py" ;
+    dcterms:isPartOf <https://zenodo.org/api/records/22180297/files/models.tar/content> ;
+    prov:value "{\"epochs\":400}"^^rdf:JSON ;
+    rdfs:comment "Archived source assigns epochs=400. This is a template setting, not a measured number of completed epochs." .
+ex:multihead-template a prov:Plan ;
+    dcterms:identifier "models/finetuning_scripts/multi_head_fine_tuning.sh" ;
+    dcterms:isPartOf <https://zenodo.org/api/records/22180297/files/models.tar/content> ;
+    prov:value "{\"num_samples_pt\":100}"^^rdf:JSON ;
+    rdfs:comment "Configured replay sample count. It does not identify the samples or establish their effective count in each invocation." .
