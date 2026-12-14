@@ -1,0 +1,59 @@
+@prefix draft: <urn:mlips-proposal:finetuning:> .
+@prefix mlips: <https://w3id.org/mlips#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:mlips-proposal:finetuning> a owl:Ontology ;
+    rdfs:label "Draft fine-tuning contribution for discussion"@en ;
+    rdfs:comment "Unapproved proposal in a separate namespace. Load with the local MLIPs schema and PROV-O; no remote imports. This file is not a published MLIPs release."@en .
+
+draft:FineTuningRun a owl:Class ;
+    rdfs:label "Fine-tuning run"@en ;
+    rdfs:comment "Optional specialization for an MLIP fitting activity that continues optimizing an existing model's learned weights for adaptation to a target task, dataset or fitting conditions. Classification requires evidence of adaptation; loading a checkpoint or resuming an interrupted fit alone is insufficient. A resumed fine-tuning activity may still have this type. This is not a disjoint alternative to training."@en ;
+    rdfs:subClassOf mlips:MLIPRun,
+        [ a owl:Restriction ; owl:onProperty draft:initializedFrom ;
+          owl:someValuesFrom mlips:TrainedModel ] .
+
+draft:initializedFrom a owl:ObjectProperty ;
+    rdfs:label "initialized from model"@en ;
+    rdfs:comment "Links an MLIP fitting activity to a trained model supplying its starting learned parameters. Compatible with adaptation, warm starts and resumption; this link alone does not classify the activity as fine-tuning. An absent link means initialization provenance is unknown, not that weights were randomly initialized. A model identifier does not establish a historical file checksum or full training-state restoration."@en ;
+    rdfs:domain mlips:MLIPRun ;
+    rdfs:range mlips:TrainedModel ;
+    rdfs:subPropertyOf prov:used .
+
+draft:resumesRun a owl:ObjectProperty ;
+    rdfs:label "resumes fitting activity"@en ;
+    rdfs:comment "Links a new fitting activity to the earlier fitting activity whose interrupted work it continues. This is continuation of a fitting task, not method-family derivation or an assertion of adaptation to a new task. Resume and fine-tuning can overlap when an interrupted adaptation is resumed. Assert only when the earlier activity is identified."@en ;
+    rdfs:domain mlips:MLIPRun ;
+    rdfs:range mlips:MLIPRun ;
+    rdfs:subPropertyOf prov:wasInformedBy .
+
+draft:resumedFromCheckpoint a owl:ObjectProperty ;
+    rdfs:label "resumed from checkpoint"@en ;
+    rdfs:comment "Checkpoint used to continue fitting. It can contain learned weights, optimizer, scheduler or random-generator state, so it is not restricted to TrainedModel. This link records continuation provenance, not a guarantee of complete state restoration or numerical equivalence. The producing activity can remain unidentified; a template's restart option alone does not establish that a historical run resumed."@en ;
+    rdfs:domain mlips:MLIPRun ;
+    rdfs:range prov:Entity ;
+    rdfs:subPropertyOf prov:used .
+
+draft:regularizationReferenceModel a owl:ObjectProperty ;
+    rdfs:label "regularization reference model"@en ;
+    rdfs:comment "Links a fitting activity to trained weights that anchor parameter-space regularization. The reference can differ from the initialization model. This property alone does not assert initialization or classify the activity as fine-tuning."@en ;
+    rdfs:domain mlips:MLIPRun ;
+    rdfs:range mlips:TrainedModel ;
+    rdfs:subPropertyOf prov:used .
+
+# Reuse qualified PROV usage instead of creating parallel usage properties.
+# These are roles of an entity in an activity, not disjoint dataset classes.
+draft:TrainingDataRole a prov:Role ;
+    rdfs:label "Training input"@en ;
+    rdfs:comment "Data used to fit learned parameters in the qualified activity."@en .
+draft:ValidationDataRole a prov:Role ;
+    rdfs:label "Validation input"@en ;
+    rdfs:comment "Data used for validation or model selection in the qualified activity; this role does not assert exclusion from every other activity's training data."@en .
+draft:TestDataRole a prov:Role ;
+    rdfs:label "Test input"@en ;
+    rdfs:comment "Data used for an evaluation in the qualified activity. Held-out membership must be evidenced separately."@en .
+draft:ReplayDataRole a prov:Role ;
+    rdfs:label "Replay input"@en ;
+    rdfs:comment "Previously sourced data reused during adaptation, including rehearsal or a pretrained-data head. Its role does not determine the selection's members, sample count or weight."@en .

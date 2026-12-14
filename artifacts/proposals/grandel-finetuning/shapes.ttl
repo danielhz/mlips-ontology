@@ -1,0 +1,25 @@
+@prefix draft: <urn:mlips-proposal:finetuning:> .
+@prefix mlips: <https://w3id.org/mlips#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# A proposed structural profile, not a certificate of scientific correctness.
+# Qualified-usage checks are scoped to fitting activities, not every PROV usage.
+# No source-completeness requirement: missing initialization remains unknown,
+# including a known fine-tuning activity with an unidentified source model.
+draft:MLIPRunProvenanceShape a sh:NodeShape ;
+    sh:targetClass mlips:MLIPRun ;
+    sh:targetSubjectsOf draft:initializedFrom, draft:regularizationReferenceModel,
+                        draft:resumesRun, draft:resumedFromCheckpoint ;
+    sh:property [ sh:path draft:initializedFrom ;
+                  sh:nodeKind sh:IRI ; sh:class mlips:TrainedModel ] ;
+    sh:property [ sh:path draft:regularizationReferenceModel ;
+                  sh:nodeKind sh:IRI ; sh:class mlips:TrainedModel ] ;
+    sh:property [ sh:path draft:resumesRun ; sh:nodeKind sh:IRI ; sh:class mlips:MLIPRun ] ;
+    sh:property [ sh:path draft:resumedFromCheckpoint ; sh:nodeKind sh:IRI ; sh:class prov:Entity ] ;
+    sh:property [ sh:path prov:qualifiedUsage ; sh:node draft:UsageShape ] .
+
+draft:UsageShape a sh:NodeShape ;
+    sh:class prov:Usage ;
+    sh:property [ sh:path prov:entity ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path prov:hadRole ; sh:minCount 1 ; sh:nodeKind sh:IRI ] .

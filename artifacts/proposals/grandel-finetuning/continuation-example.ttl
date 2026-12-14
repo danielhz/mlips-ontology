@@ -1,0 +1,35 @@
+@prefix ex: <urn:mlips-proposal:synthetic-continuation:> .
+@prefix draft: <urn:mlips-proposal:finetuning:> .
+@prefix mlips: <https://w3id.org/mlips#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# Synthetic software-test fixture only. These are not Grandel activities,
+# real files, measured training states or additions to the canonical corpus.
+# Other fitting metadata is deliberately outside this example's scope.
+
+ex:interrupted-run a mlips:MLIPRun ;
+    rdfs:label "Synthetic interrupted fitting activity" ;
+    mlips:produces ex:partial-weights .
+
+ex:partial-weights a mlips:TrainedModel ;
+    rdfs:label "Synthetic learned weights at interruption" .
+
+ex:training-checkpoint a prov:Collection ;
+    rdfs:label "Synthetic continuation checkpoint" ;
+    prov:wasGeneratedBy ex:interrupted-run ;
+    prov:hadMember ex:partial-weights, ex:optimizer-state ;
+    rdfs:comment "Illustrative weights plus optimizer state. No complete optimizer/scheduler/RNG restoration guarantee is made." .
+
+ex:optimizer-state a prov:Entity ;
+    rdfs:label "Synthetic optimizer-state component" .
+
+ex:resumed-run a mlips:MLIPRun ;
+    rdfs:label "Synthetic resumed fitting activity, adaptation not asserted" ;
+    draft:resumesRun ex:interrupted-run ;
+    draft:resumedFromCheckpoint ex:training-checkpoint ;
+    draft:initializedFrom ex:partial-weights ;
+    mlips:produces ex:continued-model .
+
+ex:continued-model a mlips:TrainedModel ;
+    rdfs:label "Synthetic model after continuation" .
